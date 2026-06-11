@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Куріння шкідливе для здоров'я — Буклет №21</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap');
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --red-dark: #7f0000;
+      --red-mid: #c62828;
+      --red-light: #ef5350;
+      --yellow: #ffeb3b;
+      --page-w: 595px;
+      --page-h: 842px;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #1a1a1a;
+      font-family: 'Open Sans', Arial, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* ── VIEWER SHELL ── */
+    #viewer {
+      position: fixed;
+      inset: 0 0 68px 0;
+      /* ✅ враховує висоту nav-bar знизу */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── PAGE STAGE ── */
+    #stage {
+      position: relative;
+      width: var(--page-w);
+      height: var(--page-h);
+      flex-shrink: 0;
+      overflow: hidden;
+      border-radius: 4px;
+      box-shadow: 0 12px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    /* ── PAGES ── */
+    .page {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 4px;
+      transform: translateX(100%);
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: none;
+    }
+
+    .page.active {
+      transform: translateX(0);
+      opacity: 1;
+      filter: blur(0);
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+        filter 0.4s ease;
+    }
+
+    .page.exit-left {
+      transform: translateX(-100%);
+      opacity: 0;
+      filter: blur(1px);
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+        filter 0.4s ease;
+    }
+
+    .page.exit-right {
+      transform: translateX(100%);
+      opacity: 0;
+      filter: blur(1px);
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+        filter 0.4s ease;
+    }
+
+    /* ── FULLSCREEN BUTTON ── */
+    #btn-fs {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      width: 38px;
+      height: 38px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s;
+      z-index: 100;
+    }
+
+    #btn-fs:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* ── BOTTOM NAV BAR ── */
+    #nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: rgba(20, 20, 20, 0.88);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      z-index: 50;
+    }
+
+    .nav-arrow {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .nav-arrow:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .nav-arrow:active {
+      transform: scale(0.9);
+    }
+
+    .nav-arrow:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .nav-arrow:disabled:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    #dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s, width 0.3s;
+    }
+
+    .dot.active {
+      background: var(--red-light);
+      width: 22px;
+      border-radius: 4px;
+    }
+
+    .dot:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    #page-label {
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    /* ── PAGE NUMBER (inside page) ── */
+    .pnum {
+      position: absolute;
+      bottom: 12px;
+      right: 16px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      pointer-events: none;
+    }
+
+    .pnum-light {
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .pnum-dark {
+      color: #ccc;
+    }
+
+    /* ══════════════════════════════════════
+     COVER STYLES
+  ══════════════════════════════════════ */
+    .cover {
+      flex: 1;
+      background: linear-gradient(160deg, #7f0000 0%, #c62828 50%, #ef5350 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 52px 48px 44px;
+      gap: 18px;
+      text-align: center;
+    }
+
+    h1.cover-title {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.15;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    h1.cover-title span {
+      color: var(--yellow);
+    }
+
+    .cover-sub {
+      font-size: 13.5px;
+      line-height: 1.7;
+      opacity: 0.88;
+      max-width: 380px;
+    }
+
+    .ribbon-cover {
+      background: var(--yellow);
+      color: #7f0000;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      padding: 8px 26px;
+      border-radius: 4px;
+    }
+
+    .badge-num {
+      font-size: 12px;
+      opacity: 0.65;
+      line-height: 1.7;
+    }
+
+    .badge-num strong {
+      color: var(--yellow);
+      font-size: 20px;
+    }
+
+    .cigs {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 4px 0;
+    }
+
+    .cig {
+      width: 13px;
+      height: 80px;
+      background: linear-gradient(to bottom,
+          #f5e6a3 0%, #f5e6a3 68%,
+          #c8920d 68%, #c8920d 74%,
+          #ff7043 74%);
+      border-radius: 4px 4px 2px 2px;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      position: relative;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .cig::after {
+      content: '';
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      height: 13px;
+      background: linear-gradient(to top, #bbb, transparent);
+      border-radius: 2px;
+    }
+
+    .no-smoking-big {
+      font-size: 105px;
+      line-height: 1;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .slogan {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--yellow);
+      line-height: 1.85;
+      letter-spacing: 0.4px;
+    }
+
+    .tip-cover {
+      background: rgba(255, 255, 255, 0.13);
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      border-radius: 10px;
+      padding: 14px 20px;
+      max-width: 380px;
+    }
+
+    .tip-cover p {
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .tip-cover strong {
+      color: var(--yellow);
+    }
+
+    .contact-box {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+      padding: 13px 20px;
+      max-width: 300px;
+      width: 100%;
+    }
+
+    .contact-box p {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.86);
+      line-height: 1.8;
+    }
+
+    .contact-box strong {
+      color: var(--yellow);
+    }
+
+    /* ══════════════════════════════════════
+     INNER PAGE STYLES
+  ══════════════════════════════════════ */
+    .inner {
+      flex: 1;
+      background: #fff;
+      padding: 38px 42px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .inner-alt {
+      background: #fffafa;
+    }
+
+    h2.section-title {
+      font-size: 18px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--red-mid);
+      border-bottom: 3px solid var(--red-mid);
+      padding-bottom: 8px;
+    }
+
+    p.body-text {
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: #333;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: #fff5f5;
+      border-top: 4px solid var(--red-mid);
+      border-radius: 8px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .stat-big {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--red-mid);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #444;
+      line-height: 1.5;
+    }
+
+    .passive-box {
+      background: #fef9e7;
+      border-left: 5px solid #f9a825;
+      border-radius: 6px;
+      padding: 14px 18px;
+    }
+
+    .passive-box h3 {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e65100;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    ul.fact-list {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    ul.fact-list li {
+      font-size: 12px;
+      line-height: 1.55;
+      color: #333;
+      padding-left: 18px;
+      position: relative;
+    }
+
+    ul.fact-list li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      color: var(--red-mid);
+      font-size: 9px;
+      top: 3px;
+    }
+
+    .dep-stages {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dep-stage {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: #fff5f5;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+
+    .stage-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .stage-text {
+      font-size: 12px;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .stage-text strong {
+      color: var(--red-mid);
+    }
+
+    .divider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0;
+    }
+
+    .divider-row hr {
+      flex: 1;
+      border: none;
+      border-top: 1.5px solid #fce4e4;
+    }
+
+    .divider-row span {
+      font-size: 10.5px;
+      color: var(--red-mid);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .chem-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chem-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #fce4e4;
+      padding: 8px 0;
+    }
+
+    .chem-item:last-child {
+      border-bottom: none;
+    }
+
+    .chem-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red-mid);
+      flex-shrink: 0;
+    }
+
+    .chem-text {
+      font-size: 12px;
+      color: #333;
+      line-height: 1.5;
+    }
+
+    .chem-text strong {
+      color: var(--red-mid);
+    }
+
+    .organ-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .organ-card {
+      background: #fff5f5;
+      border-left: 4px solid #e53935;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .oname {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #b71c1c;
+    }
+
+    .otext {
+      font-size: 11.5px;
+      color: #555;
+      line-height: 1.5;
+    }
+
+    .appear-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .appear-chip {
+      background: #fce4e4;
+      color: #b71c1c;
+      border-radius: 20px;
+      padding: 5px 13px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .step-card {
+      background: #fff5f5;
+      border-radius: 8px;
+      padding: 11px 13px;
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--red-mid);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-text {
+      font-size: 11.5px;
+      color: #333;
+      line-height: 1.5;
+    }
+
+    .adv-box {
+      background: linear-gradient(135deg, #fff5f5, #fff0f0);
+      border: 2px solid #e57373;
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-top: 2px;
+    }
+
+    .adv-icon {
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    .adv-text {
+      font-size: 12px;
+      color: #444;
+      line-height: 1.65;
+    }
+
+    .adv-text strong {
+      color: #b71c1c;
+    }
+
+    .author-box {
+      background: rgba(0, 0, 0, 0.22);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 10px 24px;
+      text-align: center;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .author-box p {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.88);
+      line-height: 1.8;
+    }
+
+    .author-box strong {
+      color: var(--yellow);
+      font-weight: 700;
+    }
+
+    /* ── TOUCH HINT ── */
+    #touch-hint {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(6px);
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 11px;
+      padding: 6px 16px;
+      border-radius: 20px;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 1s;
+      z-index: 90;
+    }
+
+    #touch-hint.hidden {
+      opacity: 0;
+    }
+
+    @media (hover:hover) {
+      #touch-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <button id="btn-fs" title="На весь екран">⛶</button>
+  <div id="touch-hint">← Свайп або стрілки →</div>
+
+  <div id="viewer">
+    <div id="stage">
+
+      <!-- ════ СТОРІНКА 1 ════ -->
+      <div class="page active" id="p0">
+        <div class="cover">
+          <div class="cigs">
+            <div class="cig"></div>
+            <div class="cig"></div>
+            <div class="cig"></div>
+          </div>
+          <h1 class="cover-title"><span>Куріння</span><br>шкідливе<br>для здоров'я!</h1>
+          <p class="cover-sub">Тютюнопаління - одна з найпоширеніших і найнебезпечніших звичок, яка щороку забирає
+            мільйони людських життів.</p>
+          <div class="ribbon-cover">Зупинись. Подумай. Відмовся.</div>
+          <p class="badge-num">Інформаційно-профілактичний буклет для учнів і молоді</p>
+          <div class="author-box">
+            <p>Підготував: <strong>Чернишов М. Р.</strong></p>
+            <p>Група <strong>П-125</strong></p>
+          </div>
+        </div>
+        <span class="pnum pnum-light">1 / 6</span>
+      </div>
+
+      <!-- ════ СТОРІНКА 2 ════ -->
+      <div class="page" id="p1">
+        <div class="inner">
+          <h2 class="section-title">Статистика, що вражає</h2>
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-big">5 млн</div>
+              <div class="stat-label">людей щороку помирають від хвороб, пов'язаних з курінням у всьому світі</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-big">4 000+</div>
+              <div class="stat-label">хімічних речовин у тютюновому димі, з них понад <strong>40</strong> - канцерогени
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-big">14 років</div>
+              <div class="stat-label">на стільки коротше живе курець порівняно з некурцем у середньому</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-big">90%</div>
+              <div class="stat-label">випадків раку легень безпосередньо спричинені тютюнопалінням</div>
+            </div>
+          </div>
+          <div class="passive-box">
+            <h3>⚠ Пасивне куріння</h3>
+            <ul class="fact-list">
+              <li>Дим від чужої сигарети у <strong>2 рази токсичніший</strong>, ніж той, що вдихає сам курець</li>
+              <li>Діти курців хворіють на бронхіт та пневмонію на <strong>50% частіше</strong></li>
+              <li>Не існує «безпечного» рівня впливу тютюнового диму</li>
+              <li>1 цигарка на день - вже скорочує життя на <strong>4–6 років</strong></li>
+            </ul>
+          </div>
+        </div>
+        <span class="pnum pnum-dark">2 / 6</span>
+      </div>
+
+      <!-- ════ СТОРІНКА 3 ════ -->
+      <div class="page" id="p2">
+        <div class="inner inner-alt">
+          <h2 class="section-title">Що таке нікотинова залежність?</h2>
+          <p class="body-text"><strong>Нікотин</strong> - один із найсильніших наркотиків природного походження. Він
+            досягає мозку через <strong>7 секунд</strong> після першої затяжки і стимулює виділення допаміну, формуючи
+            стійку залежність.</p>
+          <div class="divider-row">
+            <hr /><span>Стадії залежності</span>
+            <hr />
+          </div>
+          <div class="dep-stages">
+            <div class="dep-stage">
+              <div class="stage-icon">🚬</div>
+              <div class="stage-text"><strong>Перша сигарета:</strong> запаморочення, нудота - отруєння організму
+                нікотином</div>
+            </div>
+            <div class="dep-stage">
+              <div class="stage-icon">🔄</div>
+              <div class="stage-text"><strong>Регулярне куріння:</strong> мозок «звикає» і вимагає дедалі більше
+                нікотину</div>
+            </div>
+            <div class="dep-stage">
+              <div class="stage-icon">😤</div>
+              <div class="stage-text"><strong>Залежність:</strong> без сигарети - дратівливість, тривога, головний біль
+              </div>
+            </div>
+            <div class="dep-stage">
+              <div class="stage-icon">🏥</div>
+              <div class="stage-text"><strong>Хвороби:</strong> незворотні зміни в органах і системах організму</div>
+            </div>
+          </div>
+          <div class="divider-row">
+            <hr /><span>Склад тютюнового диму</span>
+            <hr />
+          </div>
+          <div class="chem-list">
+            <div class="chem-item">
+              <div class="chem-dot"></div>
+              <div class="chem-text"><strong>Нікотин</strong> - викликає залежність, підвищує артеріальний тиск</div>
+            </div>
+            <div class="chem-item">
+              <div class="chem-dot"></div>
+              <div class="chem-text"><strong>Смоли</strong> - осідають у легенях, спричиняють онкологічні захворювання
+              </div>
+            </div>
+            <div class="chem-item">
+              <div class="chem-dot"></div>
+              <div class="chem-text"><strong>Чадний газ (CO)</strong> - блокує транспортування кисню в крові</div>
+            </div>
+            <div class="chem-item">
+              <div class="chem-dot"></div>
+              <div class="chem-text"><strong>Бензол, формальдегід</strong> - сильні канцерогени</div>
+            </div>
+            <div class="chem-item">
+              <div class="chem-dot"></div>
+              <div class="chem-text"><strong>Арсен, свинець, кадмій</strong> - важкі метали, отруюють весь організм
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="pnum pnum-dark">3 / 6</span>
+      </div>
+
+      <!-- ════ СТОРІНКА 4 ════ -->
+      <div class="page" id="p3">
+        <div class="inner">
+          <h2 class="section-title">Вплив на органи людини</h2>
+          <div class="organ-grid">
+            <div class="organ-card">
+              <div class="oname">🫁 Легені</div>
+              <div class="otext">Хронічний бронхіт, емфізема, рак легень. Дихальна ємність зменшується на 30%</div>
+            </div>
+            <div class="organ-card">
+              <div class="oname">❤️ Серце і судини</div>
+              <div class="otext">Ризик інфаркту зростає у 2–4 рази. Судини звужуються, тиск підвищується</div>
+            </div>
+            <div class="organ-card">
+              <div class="oname">🧠 Мозок</div>
+              <div class="otext">Порушення пам'яті та концентрації. Ризик інсульту зростає у 3 рази</div>
+            </div>
+            <div class="organ-card">
+              <div class="oname">🦷 Ротова порожнина</div>
+              <div class="otext">Рак губ, язика, гортані. Жовтіють зуби, розвивається пародонтоз</div>
+            </div>
+            <div class="organ-card">
+              <div class="oname">🫀 Судини кінцівок</div>
+              <div class="otext">Атеросклероз, погане кровопостачання кінцівок, некроз тканин</div>
+            </div>
+            <div class="organ-card">
+              <div class="oname">👶 Репродуктивна система</div>
+              <div class="otext">Знижує фертильність, підвищує ризик викидня та вади розвитку плоду</div>
+            </div>
+          </div>
+          <div class="divider-row">
+            <hr /><span>Зовнішній вплив куріння</span>
+            <hr />
+          </div>
+          <div class="appear-row">
+            <span class="appear-chip">🧴 Рання поява зморшок</span>
+            <span class="appear-chip">🟡 Жовтіють зуби і нігті</span>
+            <span class="appear-chip">💨 Неприємний запах із рота</span>
+            <span class="appear-chip">😮‍💨 Постійна задишка</span>
+            <span class="appear-chip">😴 Швидка втомлюваність</span>
+            <span class="appear-chip">👁️ Почервоніння очей</span>
+          </div>
+        </div>
+        <span class="pnum pnum-dark">4 / 6</span>
+      </div>
+
+      <!-- ════ СТОРІНКА 5 ════ -->
+      <div class="page" id="p4">
+        <div class="inner inner-alt">
+          <h2 class="section-title">Як кинути курити?</h2>
+          <p class="body-text">Кинути курити може <strong>кожен</strong>! Головне - поставити це за мету та діяти крок
+            за кроком.</p>
+          <div class="steps-grid">
+            <div class="step-card">
+              <div class="step-num">1</div>
+              <div class="step-text">Визначте мотивацію: здоров'я, родина, гроші, краса</div>
+            </div>
+            <div class="step-card">
+              <div class="step-num">2</div>
+              <div class="step-text">Призначте конкретний день повної відмови від куріння</div>
+            </div>
+            <div class="step-card">
+              <div class="step-num">3</div>
+              <div class="step-text">Щодня поступово зменшуйте кількість цигарок</div>
+            </div>
+            <div class="step-card">
+              <div class="step-num">4</div>
+              <div class="step-text">Займіться спортом - знижує потяг до нікотину</div>
+            </div>
+            <div class="step-card">
+              <div class="step-num">5</div>
+              <div class="step-text">При бажанні закурити - випийте воду або пожуйте жуйку</div>
+            </div>
+            <div class="step-card">
+              <div class="step-num">6</div>
+              <div class="step-text">Уникайте компаній курців у перші тижні</div>
+            </div>
+            <div class="step-card">
+              <div class="step-num">7</div>
+              <div class="step-text">Знайдіть хобі: танці, малювання, музика, читання</div>
+            </div>
+            <div class="step-card">
+              <div class="step-num">8</div>
+              <div class="step-text">Зверніться по допомогу до лікаря або психолога</div>
+            </div>
+          </div>
+          <div class="adv-box">
+            <div class="adv-icon">💛</div>
+            <div class="adv-text"><strong>Порада психологічної служби:</strong> Бути здоровою людиною - це велике щастя.
+              <strong>Нікотин - отрута, яка вбиває таланти, молодість і працездатність!</strong> Відповідальність за
+              своє майбутнє у твоїх руках.
+            </div>
+          </div>
+        </div>
+        <span class="pnum pnum-dark">5 / 6</span>
+      </div>
+
+      <!-- ════ СТОРІНКА 6 ════ -->
+      <div class="page" id="p5">
+        <div class="cover">
+          <div class="no-smoking-big">🚭</div>
+          <h1 class="cover-title" style="font-size:36px;">Куріння шкідливе<br>для здоров'я</h1>
+          <div class="slogan">Зупинись.<br>Подумай.<br>Відмовся.</div>
+          <div class="tip-cover">
+            <p><strong>Пам'ятай!</strong> Хто викурює лише <strong>1–2 цигарки</strong> на день - вже скорочує своє
+              життя на <strong>4–6 років</strong>.</p>
+          </div>
+          <div class="contact-box">
+            <p><strong>🆘 Телефон довіри:</strong> 0-800-500-335 (безкоштовно)<br>
+              <strong>МОЗ України</strong><br><br>
+              <strong>Чернишов М. Р.</strong> · Програма «Здоровий спосіб життя»
+            </p>
+          </div>
+        </div>
+        <span class="pnum pnum-light">6 / 6</span>
+      </div>
+
+    </div><!-- /stage -->
+  </div><!-- /viewer -->
+
+  <!-- ── BOTTOM NAV ── -->
+  <div id="nav-bar">
+    <button class="nav-arrow" id="btn-prev" disabled>&#8592;</button>
+    <div id="dots"></div>
+    <span id="page-label">1 / 6</span>
+    <button class="nav-arrow" id="btn-next">&#8594;</button>
+  </div>
+
+  <script>
+    const TOTAL = 6;
+    let current = 0;
+    let animating = false;
+
+    const pages = Array.from(document.querySelectorAll('.page'));
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const dotsEl = document.getElementById('dots');
+    const label = document.getElementById('page-label');
+    const hint = document.getElementById('touch-hint');
+    const stage = document.getElementById('stage');
+    const btnFs = document.getElementById('btn-fs');
+
+    /* ── Build dots ── */
+    for (let i = 0; i < TOTAL; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.addEventListener('click', () => goTo(i));
+      dotsEl.appendChild(d);
+    }
+
+    function updateUI() {
+      dotsEl.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+      label.textContent = `${current + 1} / ${TOTAL}`;
+      btnPrev.disabled = current === 0;
+      btnNext.disabled = current === TOTAL - 1;
+    }
+
+    function goTo(next, dir) {
+      if (animating || next === current) return;
+      if (next < 0 || next >= TOTAL) return;
+      animating = true;
+
+      const direction = dir ?? (next > current ? 1 : -1);
+      const fromPage = pages[current];
+      const toPage = pages[next];
+
+      /* Позиціонуємо нову сторінку за межами екрану */
+      toPage.style.transition = 'none';
+      toPage.style.transform = direction > 0 ? 'translateX(100%)' : 'translateX(-100%)';
+      toPage.style.opacity = '0';
+      toPage.style.filter = 'blur(2px)';
+      toPage.classList.remove('active', 'exit-left', 'exit-right');
+
+      toPage.getBoundingClientRect(); /* force reflow */
+
+      /* Анімуємо нову сторінку в центр */
+      toPage.style.transition = 'transform 0.55s cubic-bezier(0.4,0,0.2,1), opacity 0.55s, filter 0.4s';
+      toPage.style.transform = 'translateX(0)';
+      toPage.style.opacity = '1';
+      toPage.style.filter = 'blur(0)';
+
+      /* Анімуємо стару сторінку геть */
+      fromPage.style.transition = 'transform 0.55s cubic-bezier(0.4,0,0.2,1), opacity 0.55s, filter 0.4s';
+      fromPage.style.transform = direction > 0 ? 'translateX(-80%)' : 'translateX(80%)';
+      fromPage.style.opacity = '0';
+      fromPage.style.filter = 'blur(1.5px)';
+
+      current = next;
+      updateUI();
+
+      setTimeout(() => {
+        fromPage.style.transform = '';
+        fromPage.style.opacity = '';
+        fromPage.style.filter = '';
+        fromPage.style.transition = '';
+        fromPage.classList.remove('active');
+
+        toPage.style.transform = '';
+        toPage.style.opacity = '';
+        toPage.style.filter = '';
+        toPage.style.transition = '';
+        toPage.classList.add('active');
+
+        animating = false;
+      }, 570);
+    }
+
+    btnPrev.addEventListener('click', () => goTo(current - 1));
+    btnNext.addEventListener('click', () => goTo(current + 1));
+
+    /* Keyboard */
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(current + 1);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(current - 1);
+      if (e.key === 'f' || e.key === 'F') toggleFs();
+    });
+
+    /* Touch / swipe */
+    let touchStartX = 0;
+    stage.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 40) goTo(dx < 0 ? current + 1 : current - 1);
+    });
+
+    /* Mouse drag */
+    let mouseStartX = 0, dragging = false;
+    stage.addEventListener('mousedown', e => { mouseStartX = e.clientX; dragging = true; });
+    stage.addEventListener('mouseup', e => {
+      if (!dragging) return; dragging = false;
+      const dx = e.clientX - mouseStartX;
+      if (Math.abs(dx) > 40) goTo(dx < 0 ? current + 1 : current - 1);
+    });
+
+    /* Fullscreen */
+    function toggleFs() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+        btnFs.textContent = '✕';
+      } else {
+        document.exitFullscreen?.();
+        btnFs.textContent = '⛶';
+      }
+    }
+    btnFs.addEventListener('click', toggleFs);
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) btnFs.textContent = '⛶';
+    });
+
+    /* ✅ Масштабування + центрування */
+    function rescale() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight - 68; /* мінус nav-bar */
+      const pw = 595, ph = 842;
+      const scale = Math.min(vw / pw, vh / ph, 1);
+
+      stage.style.width = pw + 'px';
+      stage.style.height = ph + 'px';
+      stage.style.transform = `scale(${scale})`;
+      stage.style.transformOrigin = 'top center';
+
+      /* Підлаштовуємо висоту viewer під реальний розмір після scale */
+      const viewer = document.getElementById('viewer');
+      viewer.style.alignItems = 'flex-start';
+      viewer.style.paddingTop = Math.max(0, (vh - ph * scale) / 2) + 'px';
+    }
+    window.addEventListener('resize', rescale);
+    rescale();
+
+    setTimeout(() => hint.classList.add('hidden'), 4000);
+    updateUI();
+  </script>
+</body>
+
+</html>
